@@ -1,0 +1,53 @@
+name: Publish Spring Structured Logging
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish (e.g., 1.0.0)'
+        required: true
+        type: string
+
+jobs:
+  publish:
+    runs-on: [self-hosted, linux, build]
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (AWS Corretto)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'corretto'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build and Test
+        run: ./gradlew clean build --stacktrace
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+          GITHUB_USER_NAME: 'infra-admin'
+          GITHUB_TOKEN: ${{ secrets.BE_COMMON_LIB_PACKAGE_READ_CPAT }}
+
+      - name: Publish to GitHub Packages
+        run: ./gradlew publish --stacktrace
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+          GITHUB_USER_NAME: 'infra-admin'
+          GITHUB_TOKEN: ${{ secrets.BE_COMMON_LIB_PACKAGE_READ_CPAT }}
+
+      - name: Create Release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.event.inputs.version }}
+          release_name: ${{ github.event.inputs.version }}
+          draft: false
+          prerelease: false

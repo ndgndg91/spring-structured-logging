@@ -1,0 +1,115 @@
+spring:
+  application:
+    name: example-app
+  threads:
+    virtual:
+      enabled: true  # Virtual Thread 활성화
+
+server:
+  port: 8080
+
+# Spring Structured Logging 설정
+ndgdng91:
+  logging:
+    # Web (Servlet Filter) 로깅 설정
+    web:
+      # 로깅 제외 경로
+      excluded-paths:
+        - /actuator/**
+        - /internal/**
+        - /health
+        - /favicon.ico
+
+      # 로깅 제외 HTTP 메서드
+      excluded-methods:
+        - OPTIONS
+        - HEAD
+
+      # 민감정보 마스킹
+      masking:
+        enabled: true                    # 전체 마스킹 ON/OFF
+        request-body: true               # Request Body 마스킹
+        request-params: true             # Query Parameter 마스킹
+        response-body: true              # Response Body 마스킹
+        mask-pattern: "***MASKED***"
+        # 마스킹할 필드 명시적 지정 (대소문자 무시)
+        sensitive-fields:
+          # 인증 관련
+          - password
+          - pwd
+          - passwd
+          - secret
+          - token
+          - accessToken
+          - refreshToken
+          - apiKey
+          - authorization
+          # 개인정보
+          - email
+          - phoneNumber
+          - phone
+          - mobile
+          - ssn
+          - residentNumber
+          - address
+          - birthDate
+          - birthday
+          # 금융정보
+          - cardNumber
+          - accountNumber
+          - bankAccount
+          - cvv
+          - cvc
+          - pin
+          # 사용자 정의 필드
+          - customApiKey
+          - internalToken
+
+    # RestClient 로깅 설정
+    restclient:
+      enabled: true
+      masking:
+        enabled: true                    # 전체 마스킹 ON/OFF
+        request-body: true               # Request Body 마스킹
+        request-params: true             # Query Parameter 마스킹
+        response-body: true              # Response Body 마스킹
+        mask-pattern: "***MASKED***"
+        # 마스킹할 필드 명시적 지정
+        sensitive-fields:
+          - password
+          - token
+          - apiKey
+          - email
+          - phoneNumber
+          - customApiKey
+      validation:
+        enabled: true                    # 빈 검증 활성화
+        strict: false                    # Strict 모드 (false: 경고, true: 예외 발생)
+
+    # Feign 로깅 설정
+    feign:
+      enabled: true
+      masking:
+        enabled: true                    # 전체 마스킹 ON/OFF
+        request-body: true               # Request Body 마스킹
+        request-params: true             # Query Parameter 마스킹
+        response-body: true              # Response Body 마스킹
+        mask-pattern: "***MASKED***"
+        # 마스킹할 필드 명시적 지정
+        sensitive-fields:
+          - password
+          - token
+          - apiKey
+          - email
+          - phoneNumber
+          - customApiKey
+
+# 구조화된 로그 포맷 활성화 (Spring Boot 3.4+)
+logging:
+  structured:
+    format:
+      console: kr.co.ndgdng91.logging.core.SpringStructuredLogFormatter
+  level:
+    kr.co.ndgdng91: DEBUG
+    kr.co.ndgdng91.loggin.feign: INFO
+    org.springframework.web: INFO

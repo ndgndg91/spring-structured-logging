@@ -1,0 +1,9 @@
+# GitHub Packages Credentials
+# Copy this file to 'local.properties' and fill in your credentials
+# local.properties is gitignored and will not be committed
+
+# GitHub username
+gpr.user=your-github-username
+
+# GitHub Personal Access Token (requires read:packages permission)
+gpr.key=your-personal-access-token
